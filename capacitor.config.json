@@ -1,0 +1,9 @@
+﻿{
+  "appId": "com.endsure.app",
+  "appName": "EndSure",
+  "webDir": "public",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

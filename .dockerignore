@@ -1,0 +1,12 @@
+node_modules
+npm-debug.log*
+*.log
+.git
+.gitignore
+.vscode
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/uploads/*
+!data/uploads/.gitkeep
+deploy
