@@ -1,0 +1,590 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ff6b35" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="鏈堝簳涓嶆厡" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192.png" />
+    <title>鏈堝簳涓嶆厡 / 鐪侀挶鎼瓙 AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="bg-layer"></div>
+    <main class="app-shell">
+      <header class="app-header reveal">
+        <div>
+          <p class="kicker">鏈堝簳涓嶆厡</p>
+          <h1>鐪侀挶鎼瓙 AI</h1>
+          <p class="subtitle">鑺遍挶鍓嶅厛鎯虫兂锛岃鏈堝簳涓嶅啀鐒﹁檻銆</p>
+          <p class="small" id="authStatus">鏈櫥褰</p>
+          <p class="small" id="installHint"></p>
+        </div>
+        <div class="action-row">
+          <button id="installPwaBtn" class="ghost-btn" style="display: none">瀹夎鍒版墜鏈烘闈</button>
+          <button id="enablePushBtn" class="ghost-btn" style="display: none">寮€鍚帹閫佹彁閱</button>
+          <button id="refreshBtn" class="ghost-btn">鍒锋柊鏁版嵁</button>
+        </div>
+      </header>
+
+      <nav class="tabs reveal" id="tabs">
+        <button class="tab active" data-tab="home">棣栭〉</button>
+        <button class="tab" data-tab="expense">璁拌处</button>
+        <button class="tab" data-tab="budget">棰勭畻</button>
+        <button class="tab" data-tab="ai">AI 鎼瓙</button>
+        <button class="tab" data-tab="community">社区</button>
+        <button class="tab" data-tab="mine">鎴戠殑</button>
+      </nav>
+
+      <section class="panel active reveal" id="tab-home">
+        <div class="grid two">
+          <article class="card main-card">
+            <p class="label">浠婂ぉ寤鸿娑堣垂涓嶈秴杩</p>
+            <h2 id="todayLimit">楼0.00</h2>
+            <p id="monthMeta">鏈湀杩樺墿 楼0.00锛岃窛绂绘湀搴曡繕鏈?0 澶</p>
+          </article>
+          <article class="card">
+            <p class="label">鏈湀杩涘害</p>
+            <p id="monthProgress">宸茶姳 楼0.00 / 棰勭畻 楼0.00</p>
+            <div class="progress"><div id="progressBar"></div></div>
+          </article>
+        </div>
+
+        <article class="card">
+          <p class="label">浠婃棩鎻愰啋</p>
+          <ul id="reminderList" class="list"></ul>
+          <p class="label">鑷姩鎵ｆ棰勫憡锛?0 澶╋級</p>
+          <ul id="recurringList" class="list"></ul>
+          <p class="label">璧勯噾椋庨櫓棰勮</p>
+          <ul id="riskList" class="list"></ul>
+          <p class="label">鎸戞垬鎵撳崱鎻愰啋</p>
+          <ul id="challengeReminderList" class="list"></ul>
+        </article>
+
+        <article class="card">
+          <p class="label">鏈湀鍒嗙被娑堣垂 Top</p>
+          <ul id="topCategoryList" class="list"></ul>
+        </article>
+
+        <article class="card">
+          <div class="row-between">
+            <p class="label">鐪侀挶鎸戞垬杩涘害</p>
+            <button id="createChallengeTemplatesBtn" class="ghost-btn">涓€閿垱寤烘湰鍛ㄦ寫鎴</button>
+          </div>
+          <ul id="challengeListHome" class="list"></ul>
+        </article>
+      </section>
+
+      <section class="panel" id="tab-expense">
+        <article class="card">
+          <h3>蹇€熻涓€绗</h3>
+          <form id="expenseForm" class="form-grid">
+            <label>閲戦 <input name="amount" type="number" min="0.01" step="0.01" required /></label>
+            <label>鍒嗙被 <select name="categoryId" id="expenseCategory"></select></label>
+            <label>鏃ユ湡 <input name="expenseDate" type="date" /></label>
+            <label class="full">
+              澶囨敞
+              <input name="note" type="text" maxlength="120" placeholder="如：午饭、地铁、电影" />
+            </label>
+            <button type="submit" class="primary-btn full">淇濆瓨娑堣垂璁板綍</button>
+          </form>
+
+          <div class="card-sub">
+            <div class="row-between">
+              <h4>璇煶璁拌处</h4>
+              <button id="startVoiceBtn" type="button" class="ghost-btn">寮€濮嬭闊</button>
+            </div>
+            <p class="small">绀轰緥锛氫粖澶╃偣澶栧崠鑺变簡 38 鍏</p>
+            <form id="voiceForm" class="form-grid">
+              <label class="full">
+                璇嗗埆鏂囨湰
+                <input id="voiceTextInput" name="text" type="text" placeholder="璇煶璇嗗埆缁撴灉浼氬嚭鐜板湪杩欓噷" />
+              </label>
+              <button type="submit" class="primary-btn">瑙ｆ瀽骞跺叆璐</button>
+            </form>
+          </div>
+
+          <div class="card-sub">
+            <h4>鎴浘 OCR 璁拌处</h4>
+            <p class="small">涓婁紶鏀粯鎴浘鎴栧皬绁紝鑷姩璇嗗埆閲戦鍜屽垎绫</p>
+            <form id="ocrForm" class="form-grid">
+              <label>
+                璇嗗埆妯″紡
+                <select name="ocrMode">
+                  <option value="zh_en">涓枃鏀舵嵁锛堟帹鑽愶級</option>
+                  <option value="eng_only">鑻辨枃绁ㄦ嵁</option>
+                  <option value="zh_only">涓枃浼樺厛</option>
+                </select>
+              </label>
+              <label class="full">閫夋嫨鎴浘 <input name="image" type="file" accept="image/*" required /></label>
+              <button type="submit" class="primary-btn">璇嗗埆骞跺叆璐</button>
+            </form>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>鏈湀娑堣垂鍒楄〃</h3>
+          <ul id="expenseList" class="list"></ul>
+        </article>
+      </section>
+
+      <section class="panel" id="tab-budget">
+        <article class="card">
+          <h3>璁剧疆鏈堥绠</h3>
+          <form id="budgetForm" class="form-grid">
+            <label>鏈堥绠楁€婚 <input name="totalBudget" type="number" min="0" step="0.01" required /></label>
+            <label>椁愰ギ棰勭畻 <input name="foodBudget" type="number" min="0" step="0.01" /></label>
+            <label>璐墿棰勭畻 <input name="shoppingBudget" type="number" min="0" step="0.01" /></label>
+            <label>濞变箰棰勭畻 <input name="entertainmentBudget" type="number" min="0" step="0.01" /></label>
+            <label>浜ら€氶绠?<input name="transportBudget" type="number" min="0" step="0.01" /></label>
+            <button type="submit" class="primary-btn full">淇濆瓨棰勭畻</button>
+          </form>
+        </article>
+      </section>
+
+      <section class="panel" id="tab-ai">
+        <div class="grid two">
+          <article class="card">
+            <h3>鑺卞墠鎯虫兂</h3>
+            <form id="aiBuyForm" class="form-grid">
+              <label>鍟嗗搧鍚?<input name="itemName" type="text" required /></label>
+              <label>浠锋牸 <input name="price" type="number" min="0.01" step="0.01" required /></label>
+              <label>
+                鏄惁鍒氶渶
+                <select name="isNeed">
+                  <option value="false">涓嶆槸鍒氶渶</option>
+                  <option value="true">鍒氶渶</option>
+                </select>
+              </label>
+              <label>
+                浣跨敤棰戠巼
+                <select name="expectedFrequency">
+                  <option value="鍋跺皵">鍋跺皵</option>
+                  <option value="姣忔湀">姣忔湀</option>
+                  <option value="姣忓懆">姣忓懆</option>
+                  <option value="姣忓ぉ">姣忓ぉ</option>
+                </select>
+              </label>
+              <label class="full">鎯充拱鍘熷洜 <input name="reason" type="text" maxlength="200" /></label>
+              <button type="submit" class="primary-btn full">甯垜绠楃畻鍊间笉鍊</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <h3>AI 鐪侀挶寤鸿</h3>
+            <div class="action-row">
+              <button class="ghost-btn" data-ai="overspent_plan">鎴戣秴鏀簡</button>
+              <button class="ghost-btn" data-ai="save_money">甯垜鐪侀挶</button>
+              <button class="ghost-btn" data-ai="general">鐢熸垚鏈懆寤鸿</button>
+            </div>
+            <div id="aiResult" class="ai-result"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" id="tab-community">
+        <article class="card">
+          <div class="row-between">
+            <h3>社区动态</h3>
+            <button id="communityRefreshBtn" class="ghost-btn" type="button">刷新社区</button>
+          </div>
+          <p id="communityTermsStatus" class="small">正在加载社区规则...</p>
+          <div class="action-row">
+            <button id="communityAcceptTermsBtn" class="ghost-btn" type="button">同意社区规范</button>
+          </div>
+          <form id="communityPostForm" class="form-grid">
+            <label class="full">标题 <input name="title" type="text" maxlength="80" required /></label>
+            <label class="full">内容 <textarea name="content" maxlength="2000" rows="4" required></textarea></label>
+            <button type="submit" class="primary-btn full">发布动态</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <h3>帖子列表</h3>
+          <ul id="communityPostList" class="list"></ul>
+        </article>
+
+        <article class="card" id="adminModerationPanel" style="display: none">
+          <div class="row-between">
+            <h3>管理员审核台</h3>
+            <button id="adminModRefreshBtn" class="ghost-btn" type="button">刷新审核数据</button>
+          </div>
+          <p id="adminModStatsText" class="small">未加载</p>
+          <form id="adminModerationFilterForm" class="form-grid">
+            <label>
+              举报状态
+              <select name="reportStatus">
+                <option value="open">open</option>
+                <option value="all">all</option>
+                <option value="resolved">resolved</option>
+                <option value="dismissed">dismissed</option>
+              </select>
+            </label>
+            <label>
+              风险等级
+              <select name="postRisk">
+                <option value="high">high</option>
+                <option value="all">all</option>
+                <option value="medium">medium</option>
+                <option value="low">low</option>
+              </select>
+            </label>
+            <label>
+              帖子状态
+              <select name="postStatus">
+                <option value="all">all</option>
+                <option value="visible">visible</option>
+                <option value="hidden">hidden</option>
+              </select>
+            </label>
+            <label>
+              告警状态
+              <select name="alertStatus">
+                <option value="open">open</option>
+                <option value="all">all</option>
+                <option value="seen">seen</option>
+                <option value="resolved">resolved</option>
+              </select>
+            </label>
+            <label>开始日期 <input name="logFrom" type="date" /></label>
+            <label>结束日期 <input name="logTo" type="date" /></label>
+            <button type="submit" class="primary-btn full">应用筛选</button>
+          </form>
+
+          <h4>待处理举报</h4>
+          <div class="action-row"><button id="adminExportReportsBtn" class="ghost-btn" type="button">导出举报 CSV</button></div>
+          <form id="adminBulkReportForm" class="form-grid">
+            <label class="full">举报ID（逗号分隔）<input name="ids" type="text" placeholder="12,18,20" /></label>
+            <label>
+              批量动作
+              <select name="action">
+                <option value="dismiss">dismiss</option>
+                <option value="hide_post">hide_post</option>
+                <option value="suspend_user">suspend_user</option>
+              </select>
+            </label>
+            <label><input name="dryRun" type="checkbox" /> dry-run</label>
+            <button type="submit" class="ghost-btn">批量执行</button>
+          </form>
+          <ul id="adminReportList" class="list"></ul>
+          <div class="action-row"><button id="adminLoadMoreReportsBtn" class="ghost-btn" type="button">加载更多举报</button></div>
+          <h4>高风险帖子</h4>
+          <div class="action-row"><button id="adminExportPostsBtn" class="ghost-btn" type="button">导出帖子 CSV</button></div>
+          <form id="adminBulkPostForm" class="form-grid">
+            <label class="full">帖子ID（逗号分隔）<input name="ids" type="text" placeholder="101,102" /></label>
+            <label>
+              批量动作
+              <select name="action">
+                <option value="hide">hide</option>
+                <option value="restore">restore</option>
+                <option value="hard_delete">hard_delete</option>
+              </select>
+            </label>
+            <label><input name="dryRun" type="checkbox" /> dry-run</label>
+            <button type="submit" class="ghost-btn">批量执行</button>
+          </form>
+          <ul id="adminPostList" class="list"></ul>
+          <div class="action-row"><button id="adminLoadMorePostsBtn" class="ghost-btn" type="button">加载更多帖子</button></div>
+          <h4>风控告警</h4>
+          <div class="action-row"><button id="adminExportAlertsBtn" class="ghost-btn" type="button">导出告警 CSV</button></div>
+          <form id="adminBulkAlertForm" class="form-grid">
+            <label class="full">告警ID（逗号分隔）<input name="ids" type="text" placeholder="7,9" /></label>
+            <label>
+              批量状态
+              <select name="status">
+                <option value="seen">seen</option>
+                <option value="resolved">resolved</option>
+                <option value="open">open</option>
+              </select>
+            </label>
+            <label><input name="dryRun" type="checkbox" /> dry-run</label>
+            <button type="submit" class="ghost-btn">批量执行</button>
+          </form>
+          <ul id="adminAlertList" class="list"></ul>
+          <div class="action-row"><button id="adminLoadMoreAlertsBtn" class="ghost-btn" type="button">加载更多告警</button></div>
+          <h4>审核动作日志</h4>
+          <div class="action-row"><button id="adminExportActionsBtn" class="ghost-btn" type="button">导出动作日志 CSV</button></div>
+          <ul id="adminActionList" class="list"></ul>
+          <div class="action-row"><button id="adminLoadMoreActionsBtn" class="ghost-btn" type="button">加载更多动作日志</button></div>
+          <h4>安全登录事件</h4>
+          <div class="action-row"><button id="adminExportAuthEventsBtn" class="ghost-btn" type="button">导出登录事件 CSV</button></div>
+          <ul id="adminAuthEventList" class="list"></ul>
+          <div class="action-row"><button id="adminLoadMoreAuthEventsBtn" class="ghost-btn" type="button">加载更多登录事件</button></div>
+          <h4>任务运行与手动触发</h4>
+          <div class="action-row">
+            <button id="adminRunSubJobBtn" class="ghost-btn" type="button">跑订阅提醒</button>
+            <button id="adminRunChallengeJobBtn" class="ghost-btn" type="button">跑挑战提醒</button>
+            <button id="adminRunDigestJobBtn" class="ghost-btn" type="button">跑审核摘要</button>
+            <button id="adminRunDbJobBtn" class="ghost-btn" type="button">跑数据库维护</button>
+          </div>
+          <div class="action-row"><button id="adminExportJobRunsBtn" class="ghost-btn" type="button">导出任务记录 CSV</button></div>
+          <ul id="adminJobRunList" class="list"></ul>
+          <div class="action-row"><button id="adminLoadMoreJobRunsBtn" class="ghost-btn" type="button">加载更多任务记录</button></div>
+          <h4>用户管理</h4>
+          <div class="action-row"><button id="adminExportUsersBtn" class="ghost-btn" type="button">导出用户 CSV</button></div>
+          <form id="adminUserFilterForm" class="form-grid">
+            <label>关键字 <input name="q" type="text" maxlength="120" placeholder="邮箱 / 昵称" /></label>
+            <label>
+              角色
+              <select name="role">
+                <option value="all">all</option>
+                <option value="admin">admin</option>
+                <option value="non_admin">non_admin</option>
+              </select>
+            </label>
+            <label>
+              停用状态
+              <select name="suspended">
+                <option value="all">all</option>
+                <option value="yes">yes</option>
+                <option value="no">no</option>
+              </select>
+            </label>
+            <button type="submit" class="primary-btn full">查询用户</button>
+          </form>
+          <form id="adminBulkUserForm" class="form-grid">
+            <label class="full">用户ID（逗号分隔）<input name="ids" type="text" placeholder="2,3,5" /></label>
+            <label>
+              批量动作
+              <select name="action">
+                <option value="suspend">suspend</option>
+                <option value="unsuspend">unsuspend</option>
+                <option value="grant_admin">grant_admin</option>
+                <option value="revoke_admin">revoke_admin</option>
+              </select>
+            </label>
+            <label><input name="dryRun" type="checkbox" /> dry-run</label>
+            <button type="submit" class="ghost-btn">批量执行</button>
+          </form>
+          <ul id="adminUserList" class="list"></ul>
+          <div class="action-row"><button id="adminLoadMoreUsersBtn" class="ghost-btn" type="button">加载更多用户</button></div>
+        </article>
+      </section>
+
+      <section class="panel" id="tab-mine">
+        <article class="card" id="authCard">
+          <div class="row-between">
+            <h3>璐︽埛瀹夊叏</h3>
+            <button id="logoutBtn" class="ghost-btn">閫€鍑虹櫥褰</button>
+          </div>
+          <p class="small">鏈櫥褰曚笉鍙鍐欐暟鎹紝鐢熶骇鐜璇蜂娇鐢ㄧ嫭绔嬭处鎴枫€</p>
+          <div class="grid two">
+            <form id="registerForm" class="form-grid">
+              <label class="full">閭 <input name="email" type="email" required /></label>
+              <label class="full">瀵嗙爜 <input name="password" type="password" minlength="8" required /></label>
+              <label class="full">鏄电О <input name="nickname" type="text" maxlength="60" /></label>
+              <label class="full" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;">
+                Website <input name="website" type="text" tabindex="-1" autocomplete="off" />
+              </label>
+              <div class="small full" id="registerChallengePrompt">加载注册挑战题中...</div>
+              <label class="full">挑战题答案 <input name="challengeAnswer" type="text" inputmode="numeric" maxlength="60" required /></label>
+              <button type="submit" class="primary-btn full">娉ㄥ唽骞剁櫥褰</button>
+            </form>
+            <form id="loginForm" class="form-grid">
+              <label class="full">閭 <input name="email" type="email" required /></label>
+              <label class="full">瀵嗙爜 <input name="password" type="password" minlength="8" required /></label>
+              <button type="submit" class="primary-btn full">鐧诲綍</button>
+              <button id="passkeyLoginBtn" type="button" class="ghost-btn full">浣跨敤 Passkey 鐧诲綍</button>
+            </form>
+          </div>
+          <div class="card-sub">
+            <div class="row-between">
+              <h4>Passkey 鏃犲瘑鐮佺櫥褰</h4>
+              <button id="registerPasskeyBtn" class="ghost-btn" type="button">娉ㄥ唽褰撳墠璁惧</button>
+            </div>
+            <p class="small">娉ㄥ唽鍚庡彲鍦ㄥ悓涓€閭涓嬬洿鎺ョ敤鎸囩汗/闈㈠/绯荤粺鍑嵁鐧诲綍銆</p>
+            <ul id="passkeyCredentialList" class="list"></ul>
+          </div>
+          <div class="card-sub">
+            <div class="row-between">
+              <h4>閾惰鍚屾锛堜簯绔墿灞曪級</h4>
+              <button id="refreshPlaidStatusBtn" class="ghost-btn" type="button">鍒锋柊鐘舵€</button>
+            </div>
+            <p id="plaidStatusText" class="small">鏈娴</p>
+          </div>
+          <div class="card-sub">
+            <div class="row-between">
+              <h4>闅愮涓庢暟鎹</h4>
+              <button id="exportPrivacyBtn" class="ghost-btn" type="button">瀵煎嚭鎴戠殑鏁版嵁</button>
+            </div>
+            <p class="small">瀵煎嚭瀹屾暣鏁版嵁 JSON锛屾垨鎵ц璐﹀彿褰诲簳鍒犻櫎锛堜笉鍙仮澶嶏級銆</p>
+            <form id="deleteAccountForm" class="form-grid">
+              <label class="full">纭鏂囨湰锛堣緭鍏?DELETE锛?input name="confirmText" type="text" required /></label>
+              <label class="full">鐧诲綍瀵嗙爜锛堣嫢璐﹀彿鏈夊瘑鐮侊級<input name="password" type="password" minlength="8" /></label>
+              <button type="submit" class="primary-btn full">姘镐箙鍒犻櫎璐﹀彿</button>
+            </form>
+          </div>
+          <div class="card-sub" id="adminAiConfigCard" style="display: none">
+            <h4>管理员：AI 助手模型配置</h4>
+            <p class="small" id="adminAiConfigStatus">未加载</p>
+            <p class="small" id="adminAiConfigMeta">-</p>
+            <form id="adminAiConfigForm" class="form-grid">
+              <label>Provider <input name="provider" type="text" maxlength="40" placeholder="openai_compatible" /></label>
+              <label>Base URL <input name="baseUrl" type="url" maxlength="300" placeholder="https://api.openai.com/v1" /></label>
+              <label class="full">Model <input name="model" type="text" maxlength="120" placeholder="gpt-4.1-mini" /></label>
+              <label class="full">API Key（留空则不修改） <input name="apiKey" type="password" maxlength="400" placeholder="sk-..." /></label>
+              <label><input name="clearApiKey" type="checkbox" /> 清空当前 API Key</label>
+              <button type="submit" class="primary-btn full">保存 AI 配置</button>
+            </form>
+            <div class="action-row">
+              <button id="adminAiConfigTestBtn" class="ghost-btn" type="button">测试 AI 连通性</button>
+            </div>
+            <p class="small" id="adminAiConfigTestStatus">未测试</p>
+          </div>
+        </article>
+
+        <div class="grid two">
+          <article class="card">
+            <h3>鍐烽潤娓呭崟锛?8h锛</h3>
+            <form id="wishlistForm" class="form-grid">
+              <label>鐗╁搧 <input name="itemName" type="text" required /></label>
+              <label>浠锋牸 <input name="price" type="number" min="0.01" step="0.01" required /></label>
+              <label>
+                鏄惁鍒氶渶
+                <select name="isNeed">
+                  <option value="false">鍚</option>
+                  <option value="true">鏄</option>
+                </select>
+              </label>
+              <button type="submit" class="primary-btn full">鍔犲叆鍐烽潤娓呭崟</button>
+            </form>
+            <ul id="wishlistList" class="list"></ul>
+          </article>
+
+          <article class="card">
+            <h3>璁㈤槄绠＄悊</h3>
+            <form id="subscriptionForm" class="form-grid">
+              <label>鍚嶇О <input name="name" type="text" required /></label>
+              <label>姣忔湡閲戦 <input name="amount" type="number" min="0.01" step="0.01" required /></label>
+              <label>鎵ｈ垂鏃?<input name="billingDay" type="number" min="1" max="31" required /></label>
+              <button type="submit" class="primary-btn full">娣诲姞璁㈤槄</button>
+            </form>
+            <ul id="subscriptionList" class="list"></ul>
+          </article>
+        </div>
+
+        <article class="card">
+          <h3>AA 鍒嗚处</h3>
+          <form id="splitForm" class="form-grid">
+            <label>鏍囬 <input name="title" type="text" placeholder="濡傦細鍛ㄦ湯鑱氶" required /></label>
+            <label>鎬婚噾棰?<input name="totalAmount" type="number" min="0.01" step="0.01" required /></label>
+            <label class="full">
+              鍙備笌浜猴紙鐢ㄩ€楀彿鍒嗛殧锛?input name="members" type="text" placeholder="灏忔槑,灏忕孩,鎴? required />
+            </label>
+            <button type="submit" class="primary-btn full">鐢熸垚鍒嗚处</button>
+          </form>
+          <ul id="splitList" class="list"></ul>
+        </article>
+
+        <article class="card">
+          <h3>鐪侀挶鎸戞垬</h3>
+          <form id="challengeForm" class="form-grid">
+            <label>
+              鎸戞垬绫诲瀷
+              <select name="type">
+                <option value="no_takeout_days">7 澶╀笉鐐瑰鍗</option>
+                <option value="milk_tea_budget">濂惰尪棰勭畻鎺у埗</option>
+                <option value="no_impulse_buy">鏈懆涓嶅啿鍔ㄨ喘鐗</option>
+              </select>
+            </label>
+            <label>鐩爣鍊?<input name="targetValue" type="number" min="1" step="1" required /></label>
+            <label class="full">鏍囬 <input name="title" type="text" required /></label>
+            <button type="submit" class="primary-btn full">鍒涘缓鎸戞垬</button>
+          </form>
+          <ul id="challengeListMine" class="list"></ul>
+        </article>
+
+        <div class="grid two">
+          <article class="card">
+            <h3>鍌ㄨ搫鐩爣</h3>
+            <form id="savingsGoalForm" class="form-grid">
+              <label>鐩爣鍚嶇О <input name="name" type="text" required /></label>
+              <label>鐩爣閲戦 <input name="targetAmount" type="number" min="0.01" step="0.01" required /></label>
+              <label>褰撳墠宸插瓨 <input name="currentAmount" type="number" min="0" step="0.01" /></label>
+              <label>鐩爣鏃ユ湡 <input name="targetDate" type="date" /></label>
+              <button type="submit" class="primary-btn full">鍒涘缓鐩爣</button>
+            </form>
+            <ul id="savingsGoalList" class="list"></ul>
+          </article>
+
+          <article class="card">
+            <h3>浠锋牸瑙傚療</h3>
+            <form id="priceWatchForm" class="form-grid">
+              <label>鍟嗗搧鍚嶇О <input name="itemName" type="text" required /></label>
+              <label>鐩爣浠锋牸 <input name="targetPrice" type="number" min="0.01" step="0.01" required /></label>
+              <label>褰撳墠浠锋牸 <input name="currentPrice" type="number" min="0.01" step="0.01" /></label>
+              <label>娓犻亾鏉ユ簮 <input name="source" type="text" maxlength="120" placeholder="濡傦細浜笢 / 娣樺疂" /></label>
+              <button type="submit" class="primary-btn full">鍔犲叆瑙傚療</button>
+            </form>
+            <ul id="priceWatchList" class="list"></ul>
+          </article>
+        </div>
+
+        <div class="grid two">
+          <article class="card">
+            <h3>鍐插姩娑堣垂瀹堝崼</h3>
+            <form id="impulseGuardForm" class="form-grid">
+              <label>鍟嗗搧鍚嶇О <input name="itemName" type="text" required /></label>
+              <label>浠锋牸 <input name="price" type="number" min="0.01" step="0.01" required /></label>
+              <label>瑙﹀彂闃堝€?<input name="threshold" type="number" min="0.01" step="0.01" required /></label>
+              <label>鍐烽潤鏃堕暱(灏忔椂) <input name="coolingHours" type="number" min="1" max="720" value="24" /></label>
+              <label class="full">澶囨敞 <input name="note" type="text" maxlength="200" /></label>
+              <button type="submit" class="primary-btn full">寮€鍚畧鍗</button>
+            </form>
+            <ul id="impulseGuardList" class="list"></ul>
+          </article>
+
+          <article class="card">
+            <div class="row-between">
+              <h3>瀹跺涵棰勭畻鍗忎綔</h3>
+              <button id="refreshHouseholdInviteBtn" class="ghost-btn" type="button" style="display: none">鍒锋柊閭€璇风爜</button>
+            </div>
+            <form id="householdCreateForm" class="form-grid">
+              <label class="full">鍒涘缓瀹跺涵鍚嶇О <input name="name" type="text" required /></label>
+              <button type="submit" class="primary-btn full">鍒涘缓瀹跺涵</button>
+            </form>
+            <form id="householdJoinForm" class="form-grid">
+              <label class="full">鍔犲叆閭€璇风爜 <input name="inviteCode" type="text" required /></label>
+              <button type="submit" class="primary-btn full">鍔犲叆瀹跺涵</button>
+            </form>
+            <div id="householdInfo"></div>
+            <div class="action-row">
+              <button id="leaveHouseholdBtn" class="ghost-btn" type="button" style="display: none">閫€鍑哄搴</button>
+            </div>
+          </article>
+        </div>
+
+        <article class="card">
+          <h3>数据授权中心</h3>
+          <form id="dataSharingForm" class="form-grid">
+            <label>第三方机构 <input name="providerName" type="text" required /></label>
+            <label>到期日期 <input name="expiresAt" type="date" /></label>
+            <label class="full">授权用途 <input name="purpose" type="text" maxlength="200" placeholder="如：记账分析、贷款预审" /></label>
+            <label class="full">授权范围（逗号分隔） <input name="scopes" type="text" placeholder="transactions,balances,identity" required /></label>
+            <button type="submit" class="primary-btn full">新增授权记录</button>
+          </form>
+          <ul id="dataSharingList" class="list"></ul>
+        </article>
+      </section>
+
+      <p id="toast" class="toast"></p>
+    </main>
+
+    <script src="./local-api.js" defer></script>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
+
+
+
+
+
